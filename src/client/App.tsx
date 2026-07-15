@@ -78,17 +78,20 @@ function LoginScreen({ onAuthenticated, theme, onToggleTheme }: { onAuthenticate
   return (
     <main className="login-shell">
       <ThemeButton theme={theme} onToggle={onToggleTheme} className="login-theme-toggle" />
-      <section className="login-context" aria-label="TrueHieu Router">
-        <div className="login-context__inner">
-          <div className="brand brand--login"><img src="/9router.svg" className="brand__logo-img" alt="9Router Logo" /><div><strong>TrueHieu Router</strong><small>Personal AI gateway</small></div></div>
-          <div className="login-context__status"><span /><div><strong>Không gian quản trị riêng</strong><p>Providers, tuyến fallback và khóa truy cập được quản lý tại một nơi.</p></div></div>
-          <div className="login-context__domain"><span>Router endpoint</span><code>{window.location.host || "truehieu.eu.cc"}</code></div>
+      <div className="login-bg">
+        <div className="login-orb login-orb--1" />
+        <div className="login-orb login-orb--2" />
+        <div className="login-orb login-orb--3" />
+      </div>
+      <section className="login-card">
+        <div className="login-card__brand">
+          <img src="/9router.svg" className="login-card__logo" alt="9Router Logo" />
+          <h1>TrueHieu Router</h1>
+          <p>AI Gateway quản trị cá nhân trên Cloudflare Workers</p>
         </div>
-      </section>
-      <section className="login-panel">
         <form className="login-form" onSubmit={submit}>
           <div className="login-form__icon"><LockKeyhole size={23} aria-hidden="true" /></div>
-          <h1>Đăng nhập quản trị</h1>
+          <h2>Đăng nhập quản trị</h2>
           <p>Dùng mật khẩu dashboard đã cấu hình cho Cloudflare Worker.</p>
           <label className="field">
             <span className="field__label">Mật khẩu</span>
@@ -98,6 +101,9 @@ function LoginScreen({ onAuthenticated, theme, onToggleTheme }: { onAuthenticate
           <Button type="submit" variant="primary" disabled={submitting} className="login-submit">{submitting ? <><LoaderCircle className="spin" size={16} />Đang xác thực</> : <>Tiếp tục<ChevronRight size={16} /></>}</Button>
           <div className="login-security"><ShieldCheck size={16} aria-hidden="true" /><span>Phiên đăng nhập chỉ được giữ trong tab trình duyệt này.</span></div>
         </form>
+        <div className="login-card__footer">
+          <span>Router endpoint: <code>{window.location.host || "truehieu.eu.cc"}</code></span>
+        </div>
       </section>
     </main>
   );
