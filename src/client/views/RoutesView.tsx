@@ -44,6 +44,7 @@ import {
   EmptyState,
   ErrorState,
   Field,
+  HelpTooltip,
   IconButton,
   LoadingState,
   Modal,
@@ -500,7 +501,7 @@ function RouteForm({
   return (
     <form id="route-form" className="form-stack" onSubmit={submit}>
       <div className="form-grid">
-        <Field label="Tên tuyến" error={errors.name}>
+        <Field label="Tên tuyến" tooltip="Tên hiển thị trong dashboard, ví dụ: 'Lập trình', 'Sáng tạo nội dung'." error={errors.name}>
           <input
             autoFocus
             value={name}
@@ -523,13 +524,15 @@ function RouteForm({
               setErrors((current) => ({ ...current, slug: "" }));
             }}
           />
+          <HelpTooltip text="Slug là giá trị client gửi trong trường 'model' khi gọi API. Ví dụ: client gửi model: 'lap-trinh' → router tìm route có slug 'lap-trinh' → thử provider theo thứ tự fallback." />
         </Field>
       </div>
       <Field label="Mô tả">
-        <textarea rows={2} value={description} placeholder="Mục đích của tuyến này" onChange={(event) => setDescription(event.target.value)} />
+        <textarea rows={2} value={description} placeholder="Mục đích của tuyến này, ví dụ: 'Dùng cho coding và phân tích dữ liệu'" onChange={(event) => setDescription(event.target.value)} />
       </Field>
-      <fieldset className="route-protocol-field">
-        <legend>Giao thức đầu vào</legend>
+      <Field label="Giao thức đầu vào" tooltip="Loại API endpoint mà route này sẽ lắng nghe. Chat dùng /v1/chat/completions, Messages dùng /v1/messages (Anthropic format).">
+        <fieldset className="route-protocol-field">
+          <legend>Giao thức đầu vào</legend>
         <div className="route-protocol-row">
           <div className="route-protocol-segmented" role="radiogroup" aria-label="Giao thức API của tuyến">
             {PROTOCOLS.map((item) => (
@@ -547,7 +550,8 @@ function RouteForm({
           </div>
           <code>{protocolMeta(protocol).endpoint}</code>
         </div>
-      </fieldset>
+        </fieldset>
+      </Field>
       <label className="switch-row">
         <div><strong>Kích hoạt tuyến</strong><span>Cho phép API nhận slug này làm model.</span></div>
         <Toggle checked={enabled} onChange={setEnabled} label="Kích hoạt tuyến" />
@@ -558,6 +562,7 @@ function RouteForm({
           <div>
             <strong>Thứ tự fallback</strong>
             <span>{targets.length} đích · ưu tiên từ 1 đến {Math.max(targets.length, 1)}</span>
+            <HelpTooltip text="Router sẽ thử đích số 1 trước. Nếu số 1 lỗi (401, 429, 5xx), tự động chuyển sang số 2, rồi số 3... Bạn có thể kéo thả node để sắp xếp lại thứ tự." />
           </div>
           <Button type="button" icon={Plus} onClick={addTarget}>Thêm đích</Button>
         </div>

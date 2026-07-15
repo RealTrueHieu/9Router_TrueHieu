@@ -9,11 +9,12 @@ import {
   RefreshCw,
   Route,
   Timer,
+  X,
   Zap,
 } from "lucide-react";
 import { api, errorMessage } from "../api";
 import type { DashboardData, HourlyPoint, RequestLog } from "../types";
-import { Button, CopyButton, EmptyState, ErrorState, LoadingState, PageHeader, StatusBadge } from "../ui";
+import { Button, CopyButton, EmptyState, ErrorState, HelpTooltip, LoadingState, PageHeader, StatusBadge } from "../ui";
 import {
   formatCompact,
   formatNumber,
@@ -97,6 +98,9 @@ export function OverviewView({ onNavigate }: { onNavigate: (view: "providers" | 
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [snippet, setSnippet] = useState<"openai" | "codex" | "claude">("openai");
+  const [showWelcome, setShowWelcome] = useState(() => {
+    try { return !sessionStorage.getItem("9router-welcome-dismissed"); } catch { return true; }
+  });
 
   const load = useCallback(async (background = false) => {
     background ? setRefreshing(true) : setLoading(true);
@@ -112,6 +116,11 @@ export function OverviewView({ onNavigate }: { onNavigate: (view: "providers" | 
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  const dismissWelcome = () => {
+    setShowWelcome(false);
+    try { sessionStorage.setItem("9router-welcome-dismissed", "1"); } catch {}
+  };
 
   const origin = window.location.origin;
   const baseUrl = `${origin}/v1`;
@@ -140,6 +149,72 @@ export function OverviewView({ onNavigate }: { onNavigate: (view: "providers" | 
         actions={<Button icon={RefreshCw} onClick={() => void load(true)} disabled={refreshing}>{refreshing ? "Đang tải" : "Làm mới"}</Button>}
       />
       {error ? <div className="inline-alert" role="alert">{error}</div> : null}
+
+      {/* Welcome Banner */}
+      <div className={`welcome-banner ${showWelcome ? "" : "is-hidden"}`} role="status">
+        <div className="welcome-banner__content">
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Chào mừng đến với 9Router! 👋</div>
+          <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 10 }}>
+            Chỉ 3 bước đơn giản để bắt đầu sử dụng AI API thông qua router.
+          </div>
+          <div className="welcome-banner__steps">
+            <div className="welcome-banner__step">
+              <span className="welcome-banner__step-icon">1</span>
+              <span>Thêm provider (OpenAI, Anthropic…)</span>
+            </div>
+            <div className="welcome-banner__step">
+              <span className="welcome-banner__step-icon">2</span>
+              <span>Tạo tuyến fallback để định tuyến model</span>
+            </div>
+            <div className="welcome-banner__step">
+              <span className="welcome-banner__step-icon">3</span>
+              <span>Lấy router API key để kết nối client</span>
+            </div>
+          </div>
+        </div>
+        <div className="welcome-banner__dismiss">
+          <Button variant="ghost" icon={X} onClick={dismissWelcome} label="Đóng thông báo chào mừng" />
+        </div>
+      </div>
+
+      {/* Quick Start */}
+      <section className="quick-start-section" aria-label="Bắt đầu nhanh">
+        <div className="quick-start-section__title">
+          Bắt đầu nhanh <HelpTooltip text="Hướng dẫn 3 bước để thiết lập router trong vài phút." />
+        </div>
+        <div className="quick-start-steps">
+          <article className="quick-start-step">
+            <div className="quick-start-step__number">1</div>
+            <div className="quick-start-step__content">
+              <h3>Thêm Provider</h3>
+              <p>Chọn một provider có sẵn (OpenAI, Anthropic, Gemini…) hoặc thêm endpoint tùy chỉnh. Provider là nguồn AI mà router sẽ gửi yêu cầu đến.</p>
+              <button className="quick-start-step__link" onClick={() => onNavigate("providers")}>
+                Mở Providers <Copy size={13} />
+              </button>
+            </div>
+          </article>
+          <article className="quick-start-step">
+            <div className="quick-start-step__number">2</div>
+            <div className="quick-start-step__content">
+              <h3>Tạo Tuyến Fallback</h3>
+              <p>Định nghĩa một "tuyến" với tên model ngắn (ví dụ: <code style={{ fontSize: 12 }}>lap-trinh</code>) và xếp thứ tự các provider sẽ thử. Khi provider chính lỗi, router tự động chuyển sang provider dự phòng.</p>
+              <button className="quick-start-step__link" onClick={() => onNavigate("routes")}>
+                Mở Tuyến Fallback <Copy size={13} />
+              </button>
+            </div>
+          </article>
+          <article className="quick-start-step">
+            <div className="quick-start-step__number">3</div>
+            <div className="quick-start-step__content">
+              <h3>Lấy Router API Key</h3>
+              <p>Tạo một API key để client (Codex, Claude Desktop, curl…) sử dụng khi gọi router. Key này thay thế cho tất cả API key của các provider riêng lẻ.</p>
+              <button className="quick-start-step__link" onClick={() => onNavigate("keys")}>
+                Quản lý API Keys <Copy size={13} />
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
 
       <section className="metric-grid" aria-label="Chỉ số chính">
         <article className="metric"><span className="metric__icon metric__icon--teal"><Activity size={18} /></span><div><small>Yêu cầu / 24 giờ</small><strong>{formatCompact(summary.requests24h)}</strong></div></article>

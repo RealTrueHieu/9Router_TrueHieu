@@ -5,6 +5,7 @@ import {
   Check,
   Clipboard,
   Inbox,
+  Info,
   LoaderCircle,
   RefreshCw,
   X,
@@ -251,19 +252,32 @@ export function Field({
   label,
   hint,
   error,
+  tooltip,
   children,
 }: {
   label: string;
   hint?: string;
   error?: string;
+  tooltip?: string;
   children: ReactNode;
 }) {
   return (
     <label className={`field ${error ? "field--error" : ""}`}>
-      <span className="field__label">{label}</span>
+      <span className="field__label">
+        {label}
+        {tooltip ? <span className="field__tooltip" title={tooltip}><Info size={14} /></span> : null}
+      </span>
       {children}
       {error ? <span className="field__message">{error}</span> : hint ? <span className="field__hint">{hint}</span> : null}
     </label>
+  );
+}
+
+export function HelpTooltip({ text, label = "Hướng dẫn" }: { text: string; label?: string }) {
+  return (
+    <span className="help-tooltip" title={text} aria-label={label}>
+      <Info size={14} />
+    </span>
   );
 }
 

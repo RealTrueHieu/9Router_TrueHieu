@@ -22,6 +22,7 @@ import {
   Button,
   ErrorState,
   Field,
+  HelpTooltip,
   IconButton,
   LoadingState,
   Modal,
@@ -530,7 +531,7 @@ export function ProvidersView({ notify }: { notify: Notify }) {
               </div>
 
               <div className="provider-config-grid">
-                <Field label="Mẫu provider">
+                <Field label="Mẫu provider" tooltip="Chọn mẫu provider có sẵn (OpenAI, Anthropic, Gemini...) để tự động điền cấu hình. Chọn 'custom' để tùy chỉnh hoàn toàn.">
                   <select value={form.preset} onChange={(event) => applyPreset(event.target.value)} disabled={busy}>
                     {presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}
                   </select>
@@ -538,7 +539,7 @@ export function ProvidersView({ notify }: { notify: Notify }) {
                 <Field label="API format" hint="Được xác định theo mẫu provider.">
                   <div className="provider-readonly-control"><Link2 aria-hidden="true" /><span>{apiFormat}</span></div>
                 </Field>
-                <Field label="Tên hiển thị" error={errors.name}>
+                <Field label="Tên hiển thị" tooltip="Tên này sẽ hiển thị trong dashboard và logs. Không ảnh hưởng đến kỹ thuật." error={errors.name}>
                   <input
                     value={form.name}
                     autoFocus={isNew}
@@ -561,11 +562,12 @@ export function ProvidersView({ notify }: { notify: Notify }) {
                       update("slug", slugify(event.target.value));
                     }}
                   />
+                  <HelpTooltip text="Slug là định danh duy nhất của provider, dùng để tham chiếu trong route fallback. Ví dụ: openai, anthropic, gemini-pro." />
                 </Field>
-                <Field label="Base URL" error={errors.baseUrl}>
+                <Field label="Base URL" tooltip="URL gốc của provider API. Phải là HTTPS và kết thúc bằng /v1 (nếu là OpenAI-compatible)." error={errors.baseUrl}>
                   <input type="url" value={form.baseUrl} placeholder="https://api.example.com/v1" disabled={busy} onChange={(event) => update("baseUrl", event.target.value)} />
                 </Field>
-                <Field label="Kiểu xác thực">
+                <Field label="Kiểu xác thực" tooltip="Header được dùng để gửi API key khi gọi upstream provider.">
                   <select value={form.authStyle} disabled={busy} onChange={(event) => update("authStyle", event.target.value as ProviderInput["authStyle"])}>
                     <option value="bearer">Authorization: Bearer</option>
                     <option value="x-api-key">x-api-key header</option>
@@ -573,7 +575,7 @@ export function ProvidersView({ notify }: { notify: Notify }) {
                   </select>
                 </Field>
                 {form.preset !== "nvidia-nim" && (
-                  <Field label="API Key" error={errors.apiKey} hint={isNew ? "Mã khóa ban đầu (có thể để trống và cấu hình ở bảng API Keys)" : "Để trống nếu không muốn thay đổi"}>
+                  <Field label="API Key" tooltip="Mã khóa để xác thực với provider. Để trống nếu đã cấu hình ở bảng API Keys bên dưới. Sau khi lưu, key sẽ được mã hóa AES-256-GCM." error={errors.apiKey} hint={isNew ? "Mã khóa ban đầu (có thể để trống và cấu hình ở bảng API Keys)" : "Để trống nếu không muốn thay đổi"}>
                     <div className="provider-secret-input">
                       <input
                         type={showApiKey ? "text" : "password"}
@@ -611,6 +613,7 @@ export function ProvidersView({ notify }: { notify: Notify }) {
                 <div><Server aria-hidden="true" /><span><strong>Models</strong><small>{models.length}/80 model đã thêm</small></span></div>
                 <div className="provider-model-heading__actions">
                   <Button type="button" icon={Plus} onClick={addModel} disabled={models.length >= 80 || saving}>Thêm model</Button>
+                  <HelpTooltip text="Model là tên của AI model mà provider hỗ trợ. Ví dụ: gpt-4o, claude-sonnet-4-0, gemini-2.0-flash. Router sẽ dùng model này khi có yêu cầu khớp với provider." />
                 </div>
               </div>
               {errors.models && <div className="provider-model-error">{errors.models}</div>}

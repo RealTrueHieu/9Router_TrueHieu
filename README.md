@@ -2,9 +2,46 @@
 
 AI gateway ca nhan chay tren Cloudflare Workers, duoc trien khai tai `https://truehieu.eu.cc`.
 
+> **Moi ban moi bat dau?** Xem huong dan chi tiet tai [docs/HUONG-DAN.md](docs/HUONG-DAN.md) — giai thich bang tieng Viet, de hieu, tu buoc 1 den buoc 10.
+
+> **Quick start:** [3 buoc don gian](#3-buoc-de-bat-dau) o phia duoi.
+
 Du an giu lai phan cot loi cua 9Router: mot endpoint duy nhat, provider API-key, route theo alias, fallback co thu tu, cooldown khi provider loi, streaming, usage log va dashboard quan tri. Runtime duoc viet lai cho Cloudflare Workers + D1 thay vi chay Next.js/SQLite cuc bo.
 
-## Kha nang
+## Bang doc
+
+| Tai nguyen | Link |
+|------------|------|
+| 📖 Huong dan su dung (tieng Viet) | [docs/HUONG-DAN.md](docs/HUONG-DAN.md) |
+| 📡 API Reference | Phia duoi |
+| 🔧 Cau hinh local | Phia duoi |
+| ☁️ Trien khai Cloudflare | Phia duoi |
+| 🔒 Bao mat | Phia duoi |
+| 💥 Nguon goc | [decolua/9router](https://github.com/decolua/9router) |
+
+## 3 buoc de bat dau
+
+### 1. Them Provider
+
+Vao admin panel → **Providers** → **Them provider** → chon mau (OpenAI, Anthropic...) → them API key → **Luu**.
+
+### 2. Tao Tuyen Fallback
+
+Vao **Tuyen fallback** → **Tao tuyen** → dat ten va slug → chon protocol → them it nhat 1 dich (provider + model) → **Luu tuyen**.
+
+### 3. Lay Router API Key
+
+Vao **API keys** → **Tao API key** → copy lap (key chi hien 1 lan) → su dung trong client.
+
+```bash
+# Vi du voi curl
+curl https://truehieu.eu.cc/v1/chat/completions \
+  -H "Authorization: Bearer tr_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{"model":"<slug-tuyen>","messages":[{"role":"user","content":"Hello"}]}'
+```
+
+---
 
 - Dashboard rieng co dang nhap admin.
 - Giao dien sang/toi, tu dong theo he thong lan dau va ghi nho lua chon.
