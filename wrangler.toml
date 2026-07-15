@@ -1,0 +1,21 @@
+name = "truehieu-9router"
+main = "src/worker/index.ts"
+node_compat = true
+compatibility_date = "2025-07-01"
+compatibility_flags = ["nodejs_compat"]
+
+assets = { directory = "dist" }
+
+[d1_databases]
+binding = "DB"
+database_name = "truehieu-9router"
+database_id = "73cc23ca-ddc3-4d71-b8ce-6dd467d2d904"
+
+[vars]
+ADMIN_PASSWORD_HASH = "ccee1114c8d52922ae03ea38dd05c323c71a7e963059fa9019c1b1657812f584"
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[rules]
+{ type = "ESModule", globs = ["dist/*.js"], fallthrough = true }
