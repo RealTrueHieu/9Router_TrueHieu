@@ -1,0 +1,3 @@
+-- Sample seed data (replace with your own credentials)
+-- INSERT INTO users (email, hash, role, github_token, owner, token_status, token_dead_reason, token_dead_at, created_at) VALUES ('your@email.com', 'your_hash', 'user', NULL, NULL, 'active', NULL, NULL, 0);
+-- INSERT INTO machines (id, user_email, ngrok_url, username, password, owner, repo, status, created_at) VALUES ('sample_id', 'your@email.com', 'ngrok_url', 'username', 'password', 'owner', 'repo', 'active', 0);
